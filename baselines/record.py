@@ -1,0 +1,51 @@
+"""Re-evaluate saved pixel policies and save real trajectories and GIFs."""
+from pathlib import Path
+import argparse,json
+import numpy as np
+from PIL import Image,ImageDraw
+import torch
+from .dqn import DQN
+from .double_dqn import DoubleDQN
+from .pixel_env import PixelStereoMadness
+
+BASE=Path(__file__).resolve().parent
+
+def record(checkpoint,destination):
+    checkpoint=Path(checkpoint);destination=Path(destination);destination.mkdir(parents=True,exist_ok=True)
+    data=torch.load(checkpoint,map_location='cpu',weights_only=True)
+    torch.set_num_threads(2)
+    agent=(DQN if data['algorithm']=='dqn' else DoubleDQN)('cpu')
+    agent.online.load_state_dict(data['online']);agent.online.eval()
+    env=PixelStereoMadness(data['config']['action_repeat'])
+    images=[];actions=[];rewards=[]
+    try:
+        obs,_=env.reset();images.append(Image.fromarray(env.render()).resize((336,336),Image.Resampling.NEAREST))
+        while True:
+            action=agent.act(obs);actions.append(action)
+            obs,reward,terminated,truncated,info=env.step(action);rewards.append(reward)
+            if len(actions)%2==0 or terminated or truncated:
+                img=Image.fromarray(env.render()).resize((336,336),Image.Resampling.NEAREST)
+                ImageDraw.Draw(img).text((8,8),f"{data['algorithm']} seed={data['seed']} | {info['progress']:.1%}",fill='white')
+                images.append(img)
+            if terminated or truncated:break
+    finally:env.close()
+    name=f"{data['algorithm']}_seed{data['seed']}_{checkpoint.stem}"
+    images[0].save(destination/f'{name}.gif',save_all=True,append_images=images[1:],duration=67,loop=0)
+    result=dict(algorithm=data['algorithm'],seed=data['seed'],checkpoint=checkpoint.name,
+                checkpoint_training_step=data['step'],episode_return=sum(rewards),steps=len(actions),
+                actions=actions,rewards=rewards,**info)
+    (destination/f'{name}.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
+    print(name,round(result['episode_return'],4),round(info['progress'],4))
+    return destination/f'{name}.gif',result
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--results',type=Path,default=BASE/'results')
+    args=parser.parse_args()
+    for path in sorted(args.results.glob('*/final.pt')):record(path,BASE/'videos')
+    for algorithm in ['dqn','double_dqn']:
+        paths=list(args.results.glob(f'{algorithm}_seed*/best.pt'))
+        if paths:
+            best=max(paths,key=lambda p:json.loads((p.parent/'summary.json').read_text())['best_evaluation_return'])
+            record(best,BASE/'videos')
+
+if __name__=='__main__':main()

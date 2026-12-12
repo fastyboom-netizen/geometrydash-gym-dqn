@@ -1,0 +1,8 @@
+torch==2.7.1
+gymnasium==1.2.3
+numpy>=1.26
+pillow>=10
+matplotlib>=3.8
+nbformat>=5.10
+nbclient>=0.10
+ipykernel>=6
