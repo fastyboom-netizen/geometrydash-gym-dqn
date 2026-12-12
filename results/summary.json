@@ -1,0 +1,14 @@
+{
+  "method": "tabular Q-learning",
+  "seed": 42,
+  "alpha": 0.7,
+  "gamma": 0.9996,
+  "optimistic_initial_value": 2,
+  "episodes": 60150,
+  "total_steps": 51179573,
+  "states": 132504,
+  "seconds": 122.156,
+  "greedy_progress": 1,
+  "success": true,
+  "independent_seeds": 1
+}

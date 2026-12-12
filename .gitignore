@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+node_modules/
+game/dist/
+baselines/results_repeat/
+baselines/smoke/

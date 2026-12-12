@@ -1,0 +1,15 @@
+{
+  "frames": 1532,
+  "maxError": 0,
+  "mismatches": 0,
+  "terminal": {
+    "x": 265.3937736199752,
+    "y": 4,
+    "vy": 0,
+    "onGround": true,
+    "canJump": true,
+    "isJumping": false,
+    "dead": false,
+    "success": true
+  }
+}
