@@ -10,6 +10,17 @@ from .pixel_env import PixelStereoMadness
 
 BASE=Path(__file__).resolve().parent
 
+def make_storyboard(gif_path):
+    gif_path=Path(gif_path)
+    with Image.open(gif_path) as source:
+        indices=np.linspace(0,source.n_frames-1,4,dtype=int)
+        board=Image.new('RGB',(680,170),'white')
+        for column,index in enumerate(indices):
+            source.seek(int(index))
+            frame=source.convert('RGB').resize((168,168),Image.Resampling.NEAREST)
+            board.paste(frame,(column*170+1,1))
+    board.save(gif_path.with_suffix('.png'))
+
 def random_baseline(destination=None):
     env=PixelStereoMadness();episodes=[]
     try:
@@ -50,6 +61,7 @@ def record(checkpoint,destination):
     finally:env.close()
     name=f"{data['algorithm']}_seed{data['seed']}_{checkpoint.stem}"
     images[0].save(destination/f'{name}.gif',save_all=True,append_images=images[1:],duration=67,loop=0)
+    make_storyboard(destination/f'{name}.gif')
     result=dict(algorithm=data['algorithm'],seed=data['seed'],checkpoint=checkpoint.name,
                 checkpoint_training_step=data['step'],episode_return=sum(rewards),steps=len(actions),
                 actions=actions,rewards=rewards,**info)

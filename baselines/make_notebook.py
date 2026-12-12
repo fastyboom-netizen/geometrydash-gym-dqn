@@ -131,13 +131,16 @@ code('''random_reference = json.loads((RESULTS_DIR / "random_baseline.json").rea
 display(Markdown(f"Для ориентира: случайная стратегия в 20 отдельных попытках получила среднюю награду **{random_reference['return_mean']:.3f}** и прошла в среднем **{100*random_reference['progress_mean']:.1f}%** участка. Это отдельная проверка случайных последовательностей действий, не дополнительное обучение и не 20 независимых карт."))''')
 md('''## Примеры поведения обученных агентов
 
-Ниже — заново выполненные эпизоды сохранённых нейросетей, а не имитация прогресса. GIF встроены в вывод ноутбука. Для каждого алгоритма показаны итоговые политики нескольких seed. Отдельно приведены лучшие сохранённые политики с указанием шага, на котором они были получены. Подписи алгоритма, seed и процента добавлены поверх записи после выбора действия; в наблюдения сети этот текст не входит.''')
+Ниже — заново выполненные эпизоды сохранённых нейросетей, а не имитация прогресса. Для каждого эпизода показаны четыре кадра через равные интервалы и ссылка на полную анимацию. GIF также встроены в вывод и воспроизводятся в Jupyter; просмотр GitHub показывает полосы кадров. Для каждого алгоритма показаны итоговые политики нескольких seed. Отдельно приведены лучшие сохранённые политики с указанием шага, на котором они были получены. Подписи алгоритма, seed и процента добавлены поверх записи после выбора действия; в наблюдения сети этот текст не входит.''')
 code('''video_dir = VIDEO_DIR
 for file in sorted(video_dir.glob("*.gif")):
     metadata = json.loads(file.with_suffix(".json").read_text(encoding="utf-8"))
     label = "Итоговая политика" if metadata["checkpoint"] == "final.pt" else "Лучший сохранённый checkpoint"
     display(Markdown(f"**{metadata['algorithm']}, seed {metadata['seed']} — {label}.** Шаг обучения: {metadata['checkpoint_training_step']}; награда {metadata['episode_return']:.3f}; пройдено {metadata['progress']:.1%}."))
-    display(Image(data=file.read_bytes(), format="gif"))''')
+    display(Image(filename=str(file.with_suffix(".png"))))
+    # No text/plain fallback: GitHub ignores GIF MIME, but shows the PNG strip.
+    display({"image/gif": base64.b64encode(file.read_bytes()).decode("ascii")}, raw=True)
+    display(Markdown(f"[Открыть полную анимацию]({file.relative_to(ROOT / 'baselines').as_posix()})"))''')
 md('''## Выводы и ограничения''')
 code('''display(Markdown(conclusions(rows)))
 successes = sum(row["final_successes"] for row in rows)
