@@ -1,8 +1,6 @@
 from pathlib import Path
 import sys,json
 ROOT=Path(__file__).resolve().parent
-fallback=ROOT.parent/'stereo_madness_gym/.deps'
-if fallback.exists():sys.path.insert(0,str(fallback))
 import gymnasium as gym
 import numpy as np
 from gymnasium.utils.env_checker import check_env

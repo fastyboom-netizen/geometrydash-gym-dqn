@@ -10,6 +10,25 @@ from .pixel_env import PixelStereoMadness
 
 BASE=Path(__file__).resolve().parent
 
+def random_baseline(destination=None):
+    env=PixelStereoMadness();episodes=[]
+    try:
+        for seed in range(20):
+            rng=np.random.default_rng(seed);env.reset();total=0
+            while True:
+                _,reward,terminated,truncated,info=env.step(int(rng.integers(2)))
+                total+=reward
+                if terminated or truncated:break
+            episodes.append(dict(action_seed=seed,episode_return=total,progress=info['progress']))
+    finally:env.close()
+    result=dict(policy='uniform random actions',episodes=episodes,
+        return_mean=float(np.mean([e['episode_return'] for e in episodes])),
+        progress_mean=float(np.mean([e['progress'] for e in episodes])))
+    destination=Path(destination or BASE/'results/random_baseline.json')
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    destination.write_text(json.dumps(result,indent=2),encoding='utf-8')
+    return result
+
 def record(checkpoint,destination):
     checkpoint=Path(checkpoint);destination=Path(destination);destination.mkdir(parents=True,exist_ok=True)
     data=torch.load(checkpoint,map_location='cpu',weights_only=True)
@@ -40,12 +59,14 @@ def record(checkpoint,destination):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--results',type=Path,default=BASE/'results')
+    parser.add_argument('--output',type=Path,default=BASE/'videos')
     args=parser.parse_args()
-    for path in sorted(args.results.glob('*/final.pt')):record(path,BASE/'videos')
+    random_baseline(args.results/'random_baseline.json')
+    for path in sorted(args.results.glob('*/final.pt')):record(path,args.output)
     for algorithm in ['dqn','double_dqn']:
         paths=list(args.results.glob(f'{algorithm}_seed*/best.pt'))
         if paths:
             best=max(paths,key=lambda p:json.loads((p.parent/'summary.json').read_text())['best_evaluation_return'])
-            record(best,BASE/'videos')
+            record(best,args.output)
 
 if __name__=='__main__':main()

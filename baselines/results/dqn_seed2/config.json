@@ -1,0 +1,25 @@
+{
+  "algorithm": "dqn",
+  "seed": 2,
+  "config": {
+    "steps": 100000,
+    "learning_starts": 2000,
+    "batch_size": 32,
+    "buffer_size": 10000,
+    "train_frequency": 4,
+    "target_frequency": 1000,
+    "eval_frequency": 5000,
+    "lr": 0.0001,
+    "gamma": 0.99,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "exploration_fraction": 0.6,
+    "action_repeat": 2
+  },
+  "device": "cpu",
+  "python": "3.12.14",
+  "torch": "2.7.1+cpu",
+  "gpu": null,
+  "observations": "uint8 (4,84,84), rasterized collision geometry, no HUD",
+  "environment": "HW1 first cube section; unchanged transitions and reward"
+}

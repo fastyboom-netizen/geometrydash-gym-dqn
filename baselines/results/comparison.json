@@ -1,0 +1,28 @@
+[
+  {
+    "algorithm": "DQN",
+    "runs": 3,
+    "steps_per_run": 100000,
+    "final_return_mean": -0.46961046294689096,
+    "final_return_std": 0.04439073214902145,
+    "final_progress_mean": 53.038953705310576,
+    "final_progress_std": 4.4390732149020655,
+    "final_successes": 0,
+    "mean_eval_return_auc": -0.6397233812266634,
+    "best_checkpoint_progress_max": 58.39108161357246,
+    "total_training_seconds": 1668.2768731000015
+  },
+  {
+    "algorithm": "Double DQN",
+    "runs": 3,
+    "steps_per_run": 100000,
+    "final_return_mean": -0.5284068616713652,
+    "final_return_std": 0.0808222065106963,
+    "final_progress_mean": 47.159313832863255,
+    "final_progress_std": 8.082220651069507,
+    "final_successes": 0,
+    "mean_eval_return_auc": -0.6609627698975716,
+    "best_checkpoint_progress_max": 54.72951630537334,
+    "total_training_seconds": 1865.2835748000007
+  }
+]

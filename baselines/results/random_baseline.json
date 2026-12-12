@@ -1,0 +1,107 @@
+{
+  "policy": "uniform random actions",
+  "episodes": [
+    {
+      "action_seed": 0,
+      "episode_return": -0.8180899463713474,
+      "progress": 0.1819100536286532
+    },
+    {
+      "action_seed": 1,
+      "episode_return": -0.8159690219792644,
+      "progress": 0.18403097802073626
+    },
+    {
+      "action_seed": 2,
+      "episode_return": -0.8771495332893515,
+      "progress": 0.12285046671064871
+    },
+    {
+      "action_seed": 3,
+      "episode_return": -0.6371809403015927,
+      "progress": 0.3628190596984067
+    },
+    {
+      "action_seed": 4,
+      "episode_return": -0.8756812010179096,
+      "progress": 0.1243187989820907
+    },
+    {
+      "action_seed": 5,
+      "episode_return": -0.9360459721771909,
+      "progress": 0.06395402782280908
+    },
+    {
+      "action_seed": 6,
+      "episode_return": -0.9316409753628649,
+      "progress": 0.06835902463713506
+    },
+    {
+      "action_seed": 7,
+      "episode_return": -0.8763337931385504,
+      "progress": 0.12366620686144982
+    },
+    {
+      "action_seed": 8,
+      "episode_return": -0.9360459721771909,
+      "progress": 0.06395402782280908
+    },
+    {
+      "action_seed": 9,
+      "episode_return": -0.9316409753628649,
+      "progress": 0.06835902463713506
+    },
+    {
+      "action_seed": 10,
+      "episode_return": -0.9329461596041467,
+      "progress": 0.06705384039585328
+    },
+    {
+      "action_seed": 11,
+      "episode_return": -0.8720919443543848,
+      "progress": 0.12790805564561555
+    },
+    {
+      "action_seed": 12,
+      "episode_return": -0.9321304194533457,
+      "progress": 0.06786958054665439
+    },
+    {
+      "action_seed": 13,
+      "episode_return": -0.8758443490480697,
+      "progress": 0.12415565095193047
+    },
+    {
+      "action_seed": 14,
+      "episode_return": -0.818579390461828,
+      "progress": 0.1814206095381725
+    },
+    {
+      "action_seed": 15,
+      "episode_return": -0.9329461596041467,
+      "progress": 0.06705384039585328
+    },
+    {
+      "action_seed": 16,
+      "episode_return": -0.8784547175306332,
+      "progress": 0.12154528246936695
+    },
+    {
+      "action_seed": 17,
+      "episode_return": -0.8743760167766278,
+      "progress": 0.12562398322337245
+    },
+    {
+      "action_seed": 18,
+      "episode_return": -0.9329461596041467,
+      "progress": 0.06705384039585328
+    },
+    {
+      "action_seed": 19,
+      "episode_return": -0.8763337931385504,
+      "progress": 0.12366620686144982
+    }
+  ],
+  "return_mean": -0.8781213720377004,
+  "progress_mean": 0.12187862796229978
+}

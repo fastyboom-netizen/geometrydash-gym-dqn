@@ -26,6 +26,9 @@ ROOT = Path.cwd()
 if ROOT.name == "baselines": ROOT = ROOT.parent
 assert (ROOT / "baselines/train.py").exists()
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
+RESULTS_DIR = ROOT / "baselines/results"
+VIDEO_DIR = ROOT / "baselines/videos"
+FIGURES_DIR = ROOT / "baselines/figures"
 from baselines.analyze import load_runs, comparison, plots, conclusions
 from baselines.train import DEFAULTS
 print("Проект:", ROOT.name)
@@ -42,8 +45,9 @@ md('''## Пиксельная версия среды
 code('''from baselines.pixel_env import PixelStereoMadness
 env = PixelStereoMadness()
 obs, info = env.reset(seed=0)
-for _ in range(25):
-    obs, _, terminated, truncated, _ = env.step(0)
+for t in range(40):
+    # One illustrative jump to show changing input frames, not training data.
+    obs, _, terminated, truncated, _ = env.step(int(t == 30))
     if terminated or truncated: break
 fig, axes = plt.subplots(1, 4, figsize=(10, 3))
 for i, ax in enumerate(axes):
@@ -78,8 +82,10 @@ md('''## Протокол эксперимента
 
 Каждые 5000 шагов проводится одна отдельная проверочная попытка без случайных действий. На детерминированной карте повторять одну и ту же политику с другим seed среды не даёт независимых наблюдений. Средние и стандартные отклонения ниже считаются по **независимым запускам обучения**, а не повторным идентичным прохождениям.
 
-Основное итоговое сравнение использует `final.pt` после одинакового бюджета. `best.pt` сохраняется отдельно для демонстрации лучшего наблюдавшегося поведения и не подменяет итоговую политику.''')
-code('''runs = load_runs(ROOT / "baselines/results")
+Основное итоговое сравнение использует `final.pt` после одинакового бюджета. `best.pt` сохраняется отдельно для демонстрации лучшего наблюдавшегося поведения и не подменяет итоговую политику.
+
+Независимая группа seed 2 выполнялась параллельно с другими запусками на том же CPU; каждый запуск использовал два потока PyTorch. Качество сравнивается по шагам среды. Измеренное время приводится справочно и не используется как доказательство превосходства по скорости: нагрузка CPU различалась.''')
+code('''runs = load_runs(RESULTS_DIR)
 assert len(runs) == 6, "Ожидаются 2 алгоритма × 3 seed"
 configs = [r["metadata"]["config"] for r in runs]
 assert all(c == configs[0] for c in configs)
@@ -95,14 +101,20 @@ md('''## Запуск обучения
 code('''RUN_TRAINING = False
 if RUN_TRAINING:
     import subprocess
+    RESULTS_DIR = ROOT / "baselines/results_repeat"
+    VIDEO_DIR = RESULTS_DIR / "videos"
+    FIGURES_DIR = RESULTS_DIR / "figures"
     subprocess.run([sys.executable, "-m", "baselines.train", "--steps", str(configs[0]["steps"]),
-                    "--seeds", "0", "1", "2", "--output", "baselines/results_repeat"], cwd=ROOT, check=True)
+                    "--seeds", "0", "1", "2", "--output", str(RESULTS_DIR)], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-m", "baselines.record", "--results", str(RESULTS_DIR),
+                    "--output", str(VIDEO_DIR)], cwd=ROOT, check=True)
+    runs = load_runs(RESULTS_DIR)
 else:
     print("Повторное обучение выключено; ниже показаны уже полученные результаты.")''')
 md('''## Суммарная награда в зависимости от шагов обучения
 
 Точки показывают награды **всех завершённых обучающих эпизодов**, включая случайные действия. Линии сглажены окном 50 эпизодов и усреднены по seed. Неоконченная на границе бюджета попытка не записывается как законченная. Исходные данные находятся в `episodes.csv` каждого запуска.''')
-code('''paths = plots(runs, ROOT / "baselines/figures")
+code('''paths = plots(runs, FIGURES_DIR)
 display(Image(filename=str(paths[0])))''')
 md('''## Проверка без случайных действий
 
@@ -114,11 +126,13 @@ for row in rows:
     table += f"| {row['algorithm']} | {row['final_return_mean']:.3f} ± {row['final_return_std']:.3f} | {row['final_progress_mean']:.1f} ± {row['final_progress_std']:.1f} | {row['final_successes']} | {row['mean_eval_return_auc']:.3f} |\\n"
 display(Markdown(table))
 display(Markdown("Последний столбец — интеграл проверочной награды по шагам, делённый на бюджет (нормированная AUC). Чем выше, тем лучше эффективность в пределах выделенного бюджета."))
-print("Время обучения шести запусков, мин:", round(sum(r["summary"]["seconds"] for r in runs)/60, 1))''')
+print("Сумма длительностей шести запусков, мин (часть выполнялась параллельно):", round(sum(r["summary"]["seconds"] for r in runs)/60, 1))''')
+code('''random_reference = json.loads((RESULTS_DIR / "random_baseline.json").read_text())
+display(Markdown(f"Для ориентира: случайная стратегия в 20 отдельных попытках получила среднюю награду **{random_reference['return_mean']:.3f}** и прошла в среднем **{100*random_reference['progress_mean']:.1f}%** участка. Это отдельная проверка случайных последовательностей действий, не дополнительное обучение и не 20 независимых карт."))''')
 md('''## Примеры поведения обученных агентов
 
-Ниже — заново выполненные эпизоды сохранённых нейросетей, а не имитация прогресса. GIF встроены в вывод ноутбука. Для каждого алгоритма показаны итоговые политики нескольких seed. Отдельно приведены лучшие сохранённые политики с указанием шага, на котором они были получены.''')
-code('''video_dir = ROOT / "baselines/videos"
+Ниже — заново выполненные эпизоды сохранённых нейросетей, а не имитация прогресса. GIF встроены в вывод ноутбука. Для каждого алгоритма показаны итоговые политики нескольких seed. Отдельно приведены лучшие сохранённые политики с указанием шага, на котором они были получены. Подписи алгоритма, seed и процента добавлены поверх записи после выбора действия; в наблюдения сети этот текст не входит.''')
+code('''video_dir = VIDEO_DIR
 for file in sorted(video_dir.glob("*.gif")):
     metadata = json.loads(file.with_suffix(".json").read_text(encoding="utf-8"))
     label = "Итоговая политика" if metadata["checkpoint"] == "final.pt" else "Лучший сохранённый checkpoint"
@@ -148,6 +162,8 @@ manager=KernelManager(kernel_name='python3')
 manager.kernel_spec.argv=[sys.executable,'-m','ipykernel_launcher','-f','{connection_file}']
 client=NotebookClient(nb,timeout=240,km=manager,resources={'metadata':{'path':str(ROOT)}})
 try:client.execute()
-finally:nbf.write(nb,OUT)
+finally:
+    nbf.write(nb,OUT)
+    if manager.has_kernel:manager.shutdown_kernel(now=True)
 assert all(c.execution_count is not None and not any(o.output_type=='error' for o in c.outputs) for c in nb.cells if c.cell_type=='code')
 print('Executed notebook saved:',OUT)

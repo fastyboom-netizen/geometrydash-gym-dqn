@@ -1,0 +1,17 @@
+{
+  "algorithm": "dqn",
+  "seed": 1,
+  "steps": 100000,
+  "episodes": 625,
+  "updates": 24501,
+  "seconds": 616.2064246,
+  "final": {
+    "episode_return": -0.5199701603204356,
+    "length": 368,
+    "progress": 0.480029839679562,
+    "is_success": false,
+    "outcome": "death"
+  },
+  "best_evaluation_return": -0.4692532823185538,
+  "unfinished_episode_excluded_from_returns": true
+}

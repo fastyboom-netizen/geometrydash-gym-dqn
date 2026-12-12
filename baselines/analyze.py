@@ -2,6 +2,9 @@
 from pathlib import Path
 import csv,json
 import numpy as np
+if __name__=='__main__':
+    import matplotlib
+    matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 BASE=Path(__file__).resolve().parent
@@ -91,7 +94,14 @@ def conclusions(rows):
         finding=f'Double DQN получил более высокую среднюю итоговую награду: разница {delta:.3f}. Это наблюдение для данного бюджета и трёх seed.'
     else:
         finding=f'DQN получил более высокую среднюю итоговую награду: разница {-delta:.3f}. В этих условиях модификация не дала улучшения по итоговой награде.'
-    return (finding+' Double DQN меняет только способ расчёта целевой оценки: действие выбирает основная сеть, '
+    auc_delta=ddqn['mean_eval_return_auc']-dqn['mean_eval_return_auc']
+    if abs(auc_delta)<.01:
+        learning=' Усреднённая по ходу обучения проверочная награда также практически совпала.'
+    else:
+        ahead='Double DQN' if auc_delta>0 else 'DQN'
+        learning=f' По нормированной площади под кривой проверочной награды выше оказался {ahead}; разница {abs(auc_delta):.3f}. Этот показатель учитывает весь ход обучения, а не только последнюю проверку.'
+    spread=f" Стандартное отклонение итоговой награды между seed: {dqn['final_return_std']:.3f} у DQN и {ddqn['final_return_std']:.3f} у Double DQN."
+    return (finding+learning+spread+' Double DQN меняет только способ расчёта целевой оценки: действие выбирает основная сеть, '
         'а оценивает целевая. Это уменьшает один источник завышения Q-оценок, но само по себе не решает '
         'задачу исследования и не гарантирует более быстрого обучения на каждой карте. '
         'В работе не измерялась истинная ошибка завышения Q, поэтому объяснение механизма не является её экспериментальным доказательством. '
@@ -99,6 +109,11 @@ def conclusions(rows):
         'Три seed дают только ограниченное сравнение, без вывода о статистической значимости или переносе на новые уровни.')
 
 if __name__=='__main__':
-    runs=load_runs();rows=comparison(runs);plots(runs)
-    (BASE/'results/comparison.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--results',type=Path,default=BASE/'results')
+    parser.add_argument('--figures',type=Path,default=BASE/'figures')
+    args=parser.parse_args()
+    runs=load_runs(args.results);rows=comparison(runs);plots(runs,args.figures)
+    (args.results/'comparison.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(rows,ensure_ascii=False,indent=2));print(conclusions(rows))

@@ -1,0 +1,64 @@
+{
+  "runs": [
+    {
+      "algorithm": "dqn",
+      "seed": 0,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 614,
+      "checkpoint_reproduced": true,
+      "sha256": "8db1658aec7871ecec6446ec3f5a0fb358fe4a9962985edec125df9c9d9a0e33"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 1,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 625,
+      "checkpoint_reproduced": true,
+      "sha256": "32181c32eaf87c241530249490002fa66b26032f85179f2e7bd6c9bb69ec8d7e"
+    },
+    {
+      "algorithm": "dqn",
+      "seed": 2,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 583,
+      "checkpoint_reproduced": true,
+      "sha256": "31824df2c82104d15ee447fa875309ea4e63691ef7099fefaf6ffeef8113897a"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 0,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 631,
+      "checkpoint_reproduced": true,
+      "sha256": "d5e39cae02140106c50fe241e7c1d94806c59ec6dc475bc033bb031089d439fc"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 1,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 638,
+      "checkpoint_reproduced": true,
+      "sha256": "f6c56d71f98c93dde9011ea46ef5318c3e18098a481fe4b2694adf95e12a9b72"
+    },
+    {
+      "algorithm": "double_dqn",
+      "seed": 2,
+      "steps": 100000,
+      "updates": 24501,
+      "episodes": 638,
+      "checkpoint_reproduced": true,
+      "sha256": "c5b4981a4085a2470a9e566d1c69069961a826aeae4bd3454f1abbf256afe0eb"
+    }
+  ],
+  "total_training_steps": 600000,
+  "matched_configurations": true,
+  "notebook_code_cells": 10,
+  "all_cells_executed_without_errors": true,
+  "embedded_png": 3,
+  "embedded_gif": 8
+}
